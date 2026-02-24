@@ -1,80 +1,73 @@
-# My Application README
+# Controle de Caixa
 
-- [ ] TODO Replace or update this README with instructions relevant to your application
+Sistema de controle de caixa de doações para igreja. Permite cadastrar membros, registrar pagamentos de mensalidades (PIX ou espécie), cadastrar despesas, visualizar o status de pagamento mês a mês e consultar o extrato mensal.
 
-## Project Structure
+## Funcionalidades
 
-This project has the following structure:
+- **Dashboard**: Lista de membros com status de pagamento dos últimos 12 meses (ícones indicando pago/não pago)
+- **Membros**: Cadastro de membros (nome e data de nascimento) com CRUD completo
+- **Pagamentos**: Registro de mensalidades com data, forma de pagamento (PIX/espécie) e mês de referência
+- **Despesas**: Cadastro de despesas com descrição, data e valor
+- **Extrato**: Extrato mensal com saldo anterior, entradas, saídas e saldo final
+- **Configuração**: Definição do valor fixo da mensalidade
+
+## Estrutura do Projeto
 
 ```
-src
-├── main/java
-│   └── [application package]
-│       ├── base
-│       │   └── ui
-│       │       ├── ViewToolbar.java
-│       │       └── MainLayout.java
-│       ├── examplefeature
-│       │   ├── ui
-│       │   │   └── TaskListView.java
-│       │   ├── Task.java
-│       │   ├── TaskRepository.java
-│       │   └── TaskService.java                
-│       └── Application.java     
-├── main/resources
-│   ├── META-INF
-│   │   └── resources
-│   │       └── styles.css
-│   └── application.properties 
-└── test/java
-    └── [application package]
-        └── examplefeature
-           └── TaskServiceTest.java                 
+src/main/java/xyz/archbuild
+├── base              # Componentes reutilizáveis (MainLayout, ViewToolbar)
+├── configuracao      # Valor da mensalidade
+├── membro            # Membros e pagamentos
+├── despesa           # Despesas
+├── dashboard         # Dashboard com status de pagamento
+├── extrato           # Extrato mensal
+└── Application.java
 ```
 
-The main entry point into the application is `Application.java`. This class contains the `main()` method that starts up 
-the Spring Boot application.
+## Banco de Dados (PostgreSQL)
 
-The project follows a *feature-based package structure*, organizing code by *functional units* rather than traditional 
-architectural layers. It includes two feature packages: `base` and `examplefeature`.
+A aplicação usa PostgreSQL por padrão. Antes de iniciar, crie o banco e as tabelas:
 
-* The `base` package contains classes meant for reuse across different features, either through composition or 
-  inheritance. You can use them as-is, tweak them to your needs, or remove them.
-* The `examplefeature` package is an example feature package that demonstrates the structure. It represents a 
-  *self-contained unit of functionality*, including UI components, business logic, data access, and an integration test.
-  Once you create your own features, *you'll remove this package*.
+```bash
+# Criar o banco
+psql -h 192.168.100.2 -U postgres -f scripts/create-db.sql
 
+# Opcional: criar tabelas manualmente (ou deixe o Hibernate criar com ddl-auto=update)
+psql -h 192.168.100.2 -U postgres -d caixa -f src/main/resources/schema-postgres.sql
+```
 
-## Starting in Development Mode
+Configuração em `application.properties`:
+- Host: 192.168.100.2
+- Banco: caixa
+- Usuário: postgres
 
-To start the application in development mode, import it into your IDE and run the `Application` class. 
-You can also start the application from the command line by running: 
+Para usar H2 em memória (desenvolvimento local), use o perfil `h2`:
+```bash
+./mvnw -Dspring.profiles.active=h2
+```
+
+## Executando a Aplicação
 
 ```bash
 ./mvnw
 ```
 
-## Building for Production
+A aplicação estará disponível em http://localhost:8080
 
-To build the application in production mode, run:
-
-```bash
-./mvnw package
-```
-
-To build a Docker image, run:
+## Testes
 
 ```bash
-docker build -t my-application:latest .
+./mvnw test
 ```
 
-If you use commercial components, pass the license key as a build secret:
+## Build para Produção
 
 ```bash
-docker build --secret id=proKey,src=$HOME/.vaadin/proKey .
+./mvnw -Pproduction package
 ```
 
-## Next Steps
+## Docker
 
-The [Building Apps](https://vaadin.com/docs/v25/building-apps) guides contain hands-on advice for adding features to 
-your application.
+```bash
+docker build -t caixa:latest .
+```
